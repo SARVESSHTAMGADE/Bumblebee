@@ -1,0 +1,7 @@
+# Core dependencies for run.py
+# NOTE: pin these to the exact versions used in your training environment
+# (run `pip freeze | grep -iE "torch|numpy|tqdm"` there and update below).
+
+torch==2.4.0
+numpy==1.26.4
+tqdm==4.66.4
