@@ -1,21 +1,3 @@
-#!/usr/bin/env python3
-"""
-run.py — Submission entry point for KLA Hackathon 2026.
-
-Loads a trained Restormer checkpoint (.pth) and runs inference on every
-.npy file in an input directory, writing restored .npy outputs (float32,
-[0, 1], grayscale) to an output directory, using the same filename as
-each input.
-
-Usage (required call signature):
-    python run.py <input-dir> <output-dir>
-
-The script requires no internet access, no API keys, no manual
-configuration, and no user interaction — everything it needs (model
-architecture + weights) is self-contained in this file and the
-models/ folder shipped alongside it.
-"""
-
 import os
 import sys
 import glob
@@ -30,23 +12,15 @@ import torch.nn.functional as F
 try:
     from tqdm import tqdm
 except ImportError:
-    # tqdm is a nice-to-have progress bar only; fall back to a no-op
-    # wrapper so the script still runs if it's somehow missing.
     def tqdm(iterable, **kwargs):
         return iterable
 
 
-# =====================================================================
-# 1. DEVICE
-# =====================================================================
+# DEVICE
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-
-# =====================================================================
-# 2. RESTORMER ARCHITECTURE
-#    (must exactly match the architecture used in train_restormer.ipynb)
-# =====================================================================
+# RESTORMER ARCHITECTURE
 
 def to_3d(x):
     b, c, h, w = x.shape
@@ -283,9 +257,7 @@ class BlindRestormerDenoiser(nn.Module):
         return denoised
 
 
-# =====================================================================
-# 3. SHARPENING (applied post-inference, matches training pipeline)
-# =====================================================================
+# SHARPENING (applied post-inference, matches training pipeline)
 
 class DynamicContrastSharpening:
     def __init__(self, amount=0.20):
@@ -307,10 +279,7 @@ class DynamicContrastSharpening:
         sharpened = x + self.amount * high_pass
         return torch.clamp(sharpened, 0.0, 1.0)
 
-
-# =====================================================================
-# 4. TEST-TIME AUGMENTATION (horizontal/vertical flip averaging)
-# =====================================================================
+# TEST-TIME AUGMENTATION (horizontal/vertical flip averaging)
 
 @torch.no_grad()
 def tta_predict(model, x):
@@ -334,13 +303,10 @@ def tta_predict(model, x):
 
     return torch.stack(predictions, dim=0).mean(dim=0)
 
-
-# =====================================================================
-# 5. MODEL LOADING
-# =====================================================================
+# MODEL LOADING
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_WEIGHTS = os.path.join(SCRIPT_DIR, "models", "best_restormer_model.pth")
+DEFAULT_WEIGHTS = os.path.join(SCRIPT_DIR,"models/", "model_weights.pth")
 
 
 def load_model(weights_path, upscale_scale):
@@ -372,10 +338,7 @@ def load_model(weights_path, upscale_scale):
     model.eval()
     return model
 
-
-# =====================================================================
-# 6. I/O HELPERS
-# =====================================================================
+# I/O HELPERS
 
 def find_input_files(input_dir):
     """Requirement: read all .npy files from the input directory."""
@@ -411,10 +374,7 @@ def save_output_npy(tensor, out_path):
 
     np.save(out_path, arr)
 
-
-# =====================================================================
-# 7. MAIN INFERENCE LOOP
-# =====================================================================
+# MAIN INFERENCE LOOP
 
 def run_inference(input_dir, output_dir, weights_path, upscale_scale, use_tta, use_sharpen):
     os.makedirs(output_dir, exist_ok=True)  # Requirement: create output dir if missing.
@@ -451,9 +411,7 @@ def run_inference(input_dir, output_dir, weights_path, upscale_scale, use_tta, u
     print(f"\nDone. Restored {len(input_files)} images -> {output_dir}")
 
 
-# =====================================================================
-# 8. CLI
-# =====================================================================
+# CLI
 
 def parse_args():
     parser = argparse.ArgumentParser(
