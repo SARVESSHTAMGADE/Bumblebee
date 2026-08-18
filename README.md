@@ -1,15 +1,15 @@
 # Restormer Image Restoration — Submission
 
-## Folder contents
+## Repository Contents
 
-```
-team_name/
-├── run.py
-├── requirements.txt
-├── README.md
-└── models/
-    └── best_restormer_model.pth
-```
+- `run.py` — Main inference script for restoring the input images.
+- `models/model_weights.pth` — Trained model checkpoint used for inference.
+- `Input_data/` — Degraded input images in `.npy` format.
+- `Output_npy_format/` — Restored output images in `.npy` format.
+- `Output_png_format/` — Restored output images in `.png` format.
+- `models/Training_Script.ipynb` — Notebook containing the model training procedure.
+- `requirements.txt` — Required Python dependencies.
+- `README.md` — Project documentation and instructions.
 
 ## Setup
 
