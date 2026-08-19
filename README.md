@@ -24,7 +24,7 @@
 3. Confirm the trained checkpoint is present at:
 
    ```
-   models/best_restormer_model.pth
+   models/model_weights.pth
    ```
 
 No internet access, API keys, additional downloads, or manual
